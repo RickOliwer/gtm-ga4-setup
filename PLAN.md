@@ -116,7 +116,7 @@ gtm-ga4-setup/
 7. Explain how to test with GTM Preview / GA4 DebugView.
 
 ## PR breakdown (one at a time, the owner reviews and commits)
-Status: PR 1 merged, PR 2 in review.
+Status: PR 1-2 merged, PR 3 in review.
 
 1. Scaffold: marketplace/plugin manifests, README, .gitignore, pyproject, PLAN.md, auth +
    read-only list commands in both scripts + output filtering, tests.
