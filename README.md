@@ -15,8 +15,8 @@ The plugin has two skills:
 Each site keeps its IDs and tracking plan in a `tracking.json` in its own repo.
 That file holds no secrets, so it's safe to commit.
 
-> **Status:** in progress. See [PLAN.md](PLAN.md). The scripts can list
-> accounts, containers, workspaces, properties and streams so far.
+> **Status:** in progress. See [PLAN.md](PLAN.md). `ga4-setup` works;
+> `gtm-setup` can only list accounts, containers and workspaces so far.
 
 ## Setup
 
