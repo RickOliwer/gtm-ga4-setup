@@ -39,6 +39,9 @@ class FakeResource:
         self._path = path
 
     def __getattr__(self, name: str):
+        if name == "execute":
+            # A method the test didn't expect, such as a write in a dry run.
+            raise AssertionError(f"unexpected API call: {self._path}")
         path = f"{self._path}.{name}" if self._path else name
 
         def call(**kwargs: Any):

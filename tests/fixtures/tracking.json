@@ -1,0 +1,44 @@
+{
+  "site": { "name": "Example AB", "url": "https://www.example.se" },
+  "consent": { "mode": "basic", "setup": "site-gated" },
+  "ga4": {
+    "accountId": "111",
+    "propertyId": "222",
+    "streamId": "444",
+    "measurementId": "G-ABC123",
+    "dataRetentionMonths": 14
+  },
+  "gtm": { "accountId": "6001", "containerId": "42", "publicId": "GTM-ABC123" },
+  "events": [
+    {
+      "name": "generate_lead",
+      "description": "Contact form sent",
+      "keyEvent": true,
+      "params": { "form_name": "string" }
+    },
+    {
+      "name": "sign_up",
+      "description": "Account created",
+      "keyEvent": true,
+      "keyEventCounting": "once-per-session",
+      "params": { "method": "string" }
+    },
+    { "name": "login", "description": "Logged in", "params": { "method": "string" } },
+    {
+      "name": "purchase",
+      "description": "Order completed",
+      "keyEvent": true,
+      "ecommerce": true,
+      "params": { "transaction_id": "string", "value": "number", "currency": "string", "items": "items" }
+    },
+    {
+      "name": "cta_click",
+      "description": "Click on a call-to-action button",
+      "params": { "cta_name": "string", "cta_location": "string" }
+    }
+  ],
+  "customDimensions": [
+    { "parameter": "form_name", "name": "Form name", "scope": "event" },
+    { "parameter": "cta_name", "name": "CTA name", "scope": "event" }
+  ]
+}
