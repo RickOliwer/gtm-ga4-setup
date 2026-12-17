@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "capace-tools",
+  "description": "Claude Code plugins by Capace Media.",
+  "owner": {
+    "name": "Capace Media"
+  },
+  "plugins": [
+    {
+      "name": "gtm-ga4-setup",
+      "description": "Set up Google Analytics 4 and Google Tag Manager through their APIs, with Consent Mode v2 for GDPR, and get the dataLayer.push code to add to your site.",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "gtm-ga4-setup",
+  "version": "0.1.0",
+  "description": "Set up Google Analytics 4 and Google Tag Manager through their APIs, with Consent Mode v2 for GDPR, and get the dataLayer.push code to add to your site.",
+  "author": {
+    "name": "Capace Media"
+  },
+  "keywords": ["google-tag-manager", "gtm", "google-analytics", "ga4", "consent-mode", "gdpr"]
+}

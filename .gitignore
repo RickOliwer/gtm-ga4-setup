@@ -1,0 +1,24 @@
+# Secrets. Service account keys are JSON files, so every JSON file is ignored
+# except the ones this repo needs.
+*.json
+!.claude-plugin/*.json
+!evals/**/*.json
+!tests/fixtures/**/*.json
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# skill-creator eval runs
+*-workspace/
+
+# OS
+.DS_Store
