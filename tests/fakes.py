@@ -2,7 +2,8 @@
 
 `FakeService({"accounts.containers.list": [page1, page2]})` answers
 `service.accounts().containers().list(**kwargs).execute()` with page1, then
-page2. Every call is recorded in `service.calls` as `(method, kwargs)`.
+page2. A function as the response is called with the call's kwargs. Every call
+is recorded in `service.calls` as `(method, kwargs)`.
 """
 
 from __future__ import annotations
@@ -47,8 +48,12 @@ class FakeResource:
         def call(**kwargs: Any):
             if path in self._service.responses:
                 self._service.calls.append((path, kwargs))
-                pages = self._service.responses[path]
-                return FakeRequest(pages.pop(0) if isinstance(pages, list) else pages)
+                response = self._service.responses[path]
+                if isinstance(response, list):
+                    response = response.pop(0)
+                elif callable(response):
+                    response = response(kwargs)
+                return FakeRequest(response)
             # Not an API method: a resource such as `accounts()`.
             return FakeResource(self._service, path)
 

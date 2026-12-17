@@ -103,6 +103,24 @@ gtm-ga4-setup/
   `consentSettings` shape, Cookiebot template import (`templates.import_from_gallery`) or manual
   fallback, v1beta vs v1alpha for retention/key events.
 
+## Changes made while building PR 4
+- `gtm-banner`: the consent defaults are set in the site's code before the GTM
+  snippet (Google's documented setup for a custom banner) instead of a consent
+  tag inside GTM, which could race with other tags. In basic mode the Google
+  tag fires on the consent event (`consent_update`, or Cookiebot's
+  `cookie_consent_update`) instead of on page load, as Google and Cookiebot
+  recommend.
+- Cookiebot's template is added by hand in GTM (documented in consent.md);
+  `templates.import_from_gallery` needs a pinned gallery SHA. Sync warns
+  when the tag is missing.
+- Sync creates its own Initialization trigger instead of relying on GTM's
+  built-in trigger ids, which aren't documented.
+- `references/events.md` became `references/datalayer.md` (where pushes go
+  in code); choosing events stays in ga4-setup's `ga4-events.md`.
+- To verify on the first real run: the Google tag's API type `googtag` with
+  parameter `tagId` (not found in official docs; GA4 event tag keys were
+  confirmed from container exports).
+
 ## Workflow across the two skills (what Claude does)
 1. Either skill: read `tracking.json` in the site repo; if missing, interview (site URL,
    consent setup, event families) and write it.
@@ -116,7 +134,7 @@ gtm-ga4-setup/
 7. Explain how to test with GTM Preview / GA4 DebugView.
 
 ## PR breakdown (one at a time, the owner reviews and commits)
-Status: PR 1-2 merged, PR 3 in review.
+Status: PR 1-3 merged, PR 4 in review.
 
 1. Scaffold: marketplace/plugin manifests, README, .gitignore, pyproject, PLAN.md, auth +
    read-only list commands in both scripts + output filtering, tests.

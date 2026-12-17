@@ -15,9 +15,21 @@ The plugin has two skills:
 Each site keeps its IDs and tracking plan in a `tracking.json` in its own repo.
 That file holds no secrets, so it's safe to commit.
 
-> **Status:** in progress. See [PLAN.md](PLAN.md). `ga4-setup` works.
-> `gtm-setup`'s script can manage workspaces, tags, triggers, variables and
-> versions; its skill instructions and `sync` come next.
+> **Status:** both skills work against the API as designed but haven't been
+> run against a real account yet. See [PLAN.md](PLAN.md).
+
+## Using it
+
+In Claude Code, in your site's repo, ask in your own words, for example:
+
+- "Set up GA4 and GTM tracking for this site."
+- "What should I track on this site, and what code do I add?"
+- "Add a purchase event to our tracking."
+- "Publish the GTM changes."
+
+Claude writes a `tracking.json` with you, sets up GA4 (`ga4-setup`), builds
+the tags in a GTM workspace (`gtm-setup`), gives you the `dataLayer.push`
+code, and asks before anything goes live.
 
 ## Setup
 
