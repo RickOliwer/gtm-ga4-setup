@@ -21,6 +21,8 @@ Examples:
   uv run gtm.py containers --account 6001234567
   uv run gtm.py workspace create --config tracking.json
   uv run gtm.py tag list --config tracking.json --workspace 12
+  uv run gtm.py --dry-run sync --config tracking.json --workspace 12
+  uv run gtm.py snippets --config tracking.json --format ts
   uv run gtm.py version create --config tracking.json --workspace 12 --name "GA4 events"
 """
 
@@ -30,6 +32,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 from typing import Any, Callable, Iterable
 
@@ -130,7 +133,10 @@ def http_error_message(error: Exception) -> dict:
 
 
 def emit(data: Any) -> None:
-    print(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    if isinstance(data, str):  # code snippets are printed as they are
+        print(data, end="")
+    else:
+        print(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
 
 
 def is_http_error(error: Exception) -> bool:
@@ -528,6 +534,463 @@ def cmd_publish(service, args) -> Any:
     )
 
 
+# --- tracking.json -----------------------------------------------------------------
+
+MANAGED_NOTE = "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten."
+MEASUREMENT_ID_VARIABLE = "Const - GA4 Measurement ID"
+GOOGLE_TAG = "GA4 - Google tag"
+INIT_TRIGGER = "Initialization - gtm-ga4-setup"
+CONSENT_SETUPS = ("site-gated", "cookiebot", "gtm-banner")
+# The dataLayer event that tells GTM the visitor's consent is known or changed.
+CONSENT_EVENTS = {"cookiebot": "cookie_consent_update", "gtm-banner": "consent_update"}
+PARAM_TYPES = ("string", "number", "items")
+EVENT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,39}$")
+MEASUREMENT_ID = re.compile(r"^G-[A-Z0-9]+$")
+
+
+def load_tracking(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as file:
+            config = json.load(file)
+    except FileNotFoundError:
+        raise CliError(f"{path} not found. See references/tracking-schema.md.") from None
+    except ValueError as error:
+        raise CliError(f"{path} is not valid JSON: {error}") from None
+    if not isinstance(config, dict):
+        raise CliError(f"{path} must contain a JSON object.")
+    return config
+
+
+def tracking_errors(config: dict, need_measurement_id: bool = True) -> list[str]:
+    errors = []
+    consent = config.get("consent") or {}
+    setup, mode = consent.get("setup"), consent.get("mode", "basic")
+    if setup not in CONSENT_SETUPS:
+        errors.append(f"consent.setup must be one of {', '.join(CONSENT_SETUPS)}")
+    if mode not in ("basic", "advanced"):
+        errors.append("consent.mode must be basic or advanced")
+    if setup == "site-gated" and mode == "advanced":
+        errors.append("consent.mode can't be advanced with site-gated: GTM isn't loaded before consent")
+    measurement_id = (config.get("ga4") or {}).get("measurementId", "")
+    if need_measurement_id and not MEASUREMENT_ID.match(measurement_id):
+        errors.append("ga4.measurementId is missing or not a G-... id (run the ga4-setup skill first)")
+
+    names = set()
+    for event in config.get("events", []):
+        name = event.get("name", "")
+        if not EVENT_NAME.match(name):
+            errors.append(f"event `{name}`: letters, digits and _, starting with a letter, at most 40")
+        if name in names:
+            errors.append(f"event `{name}` is listed twice")
+        if name in CONSENT_EVENTS.values():
+            errors.append(f"event `{name}` is the consent event's name")
+        names.add(name)
+        for param, kind in (event.get("params") or {}).items():
+            if kind not in PARAM_TYPES:
+                errors.append(f"event `{name}` parameter `{param}`: type must be one of {', '.join(PARAM_TYPES)}")
+            if kind == "items" and not event.get("ecommerce"):
+                errors.append(f"event `{name}`: an items parameter needs \"ecommerce\": true")
+    return errors
+
+
+# --- What the container should hold ---------------------------------------------
+
+
+def template(key: str, value: str) -> dict:
+    return {"type": "template", "key": key, "value": value}
+
+
+def boolean(key: str, value: bool) -> dict:
+    return {"type": "boolean", "key": key, "value": "true" if value else "false"}
+
+
+def event_condition(event: str) -> dict:
+    return {"type": "equals", "parameter": [template("arg0", "{{_event}}"), template("arg1", event)]}
+
+
+def consent_settings(mode: str) -> dict:
+    if mode == "basic":
+        # Basic Consent Mode: the tag waits until analytics_storage is granted.
+        return {
+            "consentStatus": "needed",
+            "consentType": {"type": "list", "list": [{"type": "template", "value": "analytics_storage"}]},
+        }
+    # Advanced: Google tags read consent themselves and send cookieless pings before it.
+    return {"consentStatus": "notNeeded"}
+
+
+def data_layer_params(event: dict) -> list[str]:
+    """Parameters read with a Data Layer Variable. E-commerce data is sent by the tag itself."""
+    return [] if event.get("ecommerce") else list((event.get("params") or {}).keys())
+
+
+def google_tag_trigger(config: dict) -> tuple[str, dict]:
+    consent = config["consent"]
+    if consent["setup"] == "site-gated" or consent.get("mode", "basic") == "advanced":
+        # GTM loads after consent (site-gated), or consent defaults are set before tags (advanced).
+        return INIT_TRIGGER, {"name": INIT_TRIGGER, "type": "init"}
+    event = CONSENT_EVENTS[consent["setup"]]
+    # Basic mode: the Google tag fires once consent is known on each page, as Google and
+    # Cookiebot recommend, instead of on page load.
+    name = f"Event - {event}"
+    return name, {"name": name, "type": "customEvent", "customEventFilter": [event_condition(event)]}
+
+
+def desired_entities(config: dict) -> dict[str, list[dict]]:
+    """Every variable, trigger and tag that sync manages, by name. Tags name their
+    triggers in `_triggers`; the ids are filled in when the triggers exist."""
+    mode = config["consent"].get("mode", "basic")
+    events = config.get("events", [])
+    variables = [
+        {"name": MEASUREMENT_ID_VARIABLE, "type": "c", "parameter": [template("value", config["ga4"]["measurementId"])]}
+    ]
+    for param in sorted({p for event in events for p in data_layer_params(event)}):
+        variables.append(
+            {
+                "name": f"DLV - {param}",
+                "type": "v",
+                "parameter": [
+                    {"type": "integer", "key": "dataLayerVersion", "value": "2"},
+                    boolean("setDefaultValue", False),
+                    template("name", param),
+                ],
+            }
+        )
+
+    google_trigger_name, google_trigger = google_tag_trigger(config)
+    triggers = [google_trigger]
+    tags = [
+        {
+            "name": GOOGLE_TAG,
+            "type": "googtag",
+            "parameter": [template("tagId", "{{%s}}" % MEASUREMENT_ID_VARIABLE)],
+            "tagFiringOption": "oncePerLoad",
+            "consentSettings": consent_settings(mode),
+            "_triggers": [google_trigger_name],
+        }
+    ]
+    for event in events:
+        trigger_name = f"Event - {event['name']}"
+        triggers.append({"name": trigger_name, "type": "customEvent", "customEventFilter": [event_condition(event["name"])]})
+        parameter = [template("eventName", event["name"]), template("measurementIdOverride", "{{%s}}" % MEASUREMENT_ID_VARIABLE)]
+        params = data_layer_params(event)
+        if params:
+            parameter.append(
+                {
+                    "type": "list",
+                    "key": "eventSettingsTable",
+                    "list": [
+                        {"type": "map", "map": [template("parameter", p), template("parameterValue", "{{DLV - %s}}" % p)]}
+                        for p in params
+                    ],
+                }
+            )
+        if event.get("ecommerce"):
+            parameter += [boolean("sendEcommerceData", True), template("getEcommerceDataFrom", "dataLayer")]
+        tags.append(
+            {
+                "name": f"GA4 - event - {event['name']}",
+                "type": "gaawe",
+                "parameter": parameter,
+                "tagFiringOption": "oncePerEvent",
+                "consentSettings": consent_settings(mode),
+                "_triggers": [trigger_name],
+            }
+        )
+    return {"variable": variables, "trigger": triggers, "tag": tags}
+
+
+def comparable(kind: str, item: dict, trigger_names: dict[str, str]) -> dict:
+    """The fields sync sets, in a form that doesn't depend on ids or GTM's defaults."""
+    result = {
+        "type": item.get("type"),
+        "params": flatten_parameters(item.get("parameter", [])),
+        "notes": item.get("notes"),
+    }
+    if kind == "trigger":
+        result["conditions"] = [condition_text(c) for c in item.get("customEventFilter", [])]
+    if kind == "tag":
+        triggers = item.get("_triggers") or [trigger_names.get(t, t) for t in item.get("firingTriggerId", [])]
+        result["triggers"] = sorted(triggers)
+        result["firing"] = item.get("tagFiringOption")
+        result["consent"] = consent_summary(item)
+    return result
+
+
+def is_managed(item: dict) -> bool:
+    return (item.get("notes") or "").startswith("gtm-ga4-setup:")
+
+
+def plan_sync(desired: dict, existing: dict) -> dict:
+    """Compares the workspace with tracking.json. Reads only."""
+    trigger_names = {t.get("triggerId"): t.get("name") for t in existing["trigger"]}
+    plan: dict[str, Any] = {"create": [], "update": [], "delete": [], "unchanged": 0, "conflicts": []}
+    for kind in ENTITIES:
+        current = {item.get("name"): item for item in existing[kind]}
+        wanted_names = set()
+        for body in desired[kind]:
+            body = {**body, "notes": MANAGED_NOTE}
+            wanted_names.add(body["name"])
+            found = current.get(body["name"])
+            if found is None:
+                plan["create"].append((kind, body, None))
+            elif not is_managed(found):
+                plan["conflicts"].append({"kind": kind, "name": body["name"]})
+            elif comparable(kind, body, trigger_names) != comparable(kind, found, trigger_names):
+                plan["update"].append((kind, body, found))
+            else:
+                plan["unchanged"] += 1
+        for name, item in current.items():
+            # Only what sync made itself is removed, e.g. an event taken out of tracking.json.
+            if is_managed(item) and name not in wanted_names:
+                plan["delete"].append((kind, None, item))
+    return plan
+
+
+def sync_warnings(config: dict, existing: dict) -> list[str]:
+    warnings = []
+    others = [
+        t.get("name") for t in existing["tag"]
+        if t.get("type") in ("googtag", "gaawc", "gaawe") and not is_managed(t)
+    ]
+    if others:
+        warnings.append(
+            "Other Google/GA4 tags are in this workspace: " + ", ".join(others) + ". If they send to the "
+            "same Measurement ID, data is counted twice. Ask the user whether to pause or delete them."
+        )
+    setup = config["consent"]["setup"]
+    if setup == "cookiebot" and not any(
+        "cookiebot" in (t.get("name", "") + t.get("type", "")).lower() for t in existing["tag"]
+    ):
+        warnings.append(
+            "No Cookiebot tag found. Add the Cookiebot CMP tag from the Template Gallery in the GTM web "
+            "interface, on the Consent Initialization - All Pages trigger (see references/consent.md)."
+        )
+    if setup == "gtm-banner":
+        warnings.append(
+            "The site's code must set the consent defaults and push `consent_update`: run `gtm.py snippets`."
+        )
+    return warnings
+
+
+def cmd_sync(service, args) -> Any:
+    """Makes the workspace's GA4 tags, triggers and variables match tracking.json."""
+    config = load_tracking(args.config)
+    errors = tracking_errors(config)
+    if errors:
+        raise CliError("tracking.json: " + "; ".join(errors))
+    workspace = workspace_path(args)
+    guard_workspace(service, args, workspace)
+
+    existing = {kind: list_entities(service, kind, workspace) for kind in ENTITIES}
+    plan = plan_sync(desired_entities(config), existing)
+    if plan["conflicts"]:
+        names = ", ".join(f"{c['kind']} `{c['name']}`" for c in plan["conflicts"])
+        raise CliError(
+            f"These names are taken by items sync didn't make: {names}. Nothing was changed. "
+            "Ask the user whether to rename or delete them."
+        )
+
+    trigger_ids = {t.get("name"): t.get("triggerId") for t in existing["trigger"]}
+
+    def apply(kind: str, body: dict, found: dict | None) -> None:
+        body = dict(body)
+        names = body.pop("_triggers", None)
+        if names is not None:
+            body["firingTriggerId"] = [trigger_ids.get(n, f"new:{n}") for n in names]
+        if found is None:
+            created = send(args, f"{ENTITIES[kind]['api']}.create", entity_api(service, kind).create, parent=workspace, body=body)
+            if kind == "trigger" and not args.dry_run:
+                trigger_ids[created.get("name")] = created.get("triggerId")
+        else:
+            send(
+                args,
+                f"{ENTITIES[kind]['api']}.update",
+                entity_api(service, kind).update,
+                path=found["path"],
+                fingerprint=found.get("fingerprint"),
+                body={**found, **body},
+            )
+
+    # Variables and triggers before the tags that use them; deletes in the opposite order.
+    for kind in ("variable", "trigger", "tag"):
+        for action in ("create", "update"):
+            for item_kind, body, found in plan[action]:
+                if item_kind == kind:
+                    apply(kind, body, found)
+    for kind in ("tag", "trigger", "variable"):
+        for item_kind, _body, found in plan["delete"]:
+            if item_kind == kind:
+                send(args, f"{ENTITIES[kind]['api']}.delete", entity_api(service, kind).delete, path=found["path"])
+
+    def names(action: str) -> list[dict]:
+        return [{"kind": k, "name": (b or f)["name"]} for k, b, f in plan[action]]
+
+    result: dict[str, Any] = {"workspace": bare_id(workspace)}
+    if args.dry_run:
+        result["dryRun"] = True
+    result.update(
+        pick(
+            {
+                "create": names("create"),
+                "update": names("update"),
+                "delete": names("delete"),
+                "unchanged": plan["unchanged"],
+                "warnings": sync_warnings(config, existing),
+            },
+            ["create", "update", "delete", "unchanged", "warnings"],
+        )
+    )
+    return result
+
+
+# --- dataLayer snippets ------------------------------------------------------------
+
+SAMPLE_VALUES = {"currency": '"SEK"', "method": '"email"', "form_name": '"contact"'}
+ITEMS_SAMPLE = '[{ item_id: "SKU_123", item_name: "Product name", price: 199, quantity: 1 }]'
+
+
+def sample_value(param: str, kind: str) -> str:
+    if kind == "items":
+        return ITEMS_SAMPLE
+    if param in SAMPLE_VALUES:
+        return SAMPLE_VALUES[param]
+    return "0" if kind == "number" else '""'
+
+
+def js_fields(params: dict, indent: str) -> str:
+    return "".join(f"{indent}{p}: {sample_value(p, k)}, // {k}\n" for p, k in params.items())
+
+
+def js_push(event: dict) -> str:
+    params = event.get("params") or {}
+    start = "window.dataLayer = window.dataLayer || [];\n"
+    if event.get("ecommerce"):
+        return (
+            start
+            + "window.dataLayer.push({ ecommerce: null }); // clear the previous e-commerce data\n"
+            + f'window.dataLayer.push({{\n  event: "{event["name"]}",\n  ecommerce: {{\n'
+            + js_fields(params, "    ")
+            + "  },\n});"
+        )
+    return start + f'window.dataLayer.push({{\n  event: "{event["name"]}",\n' + js_fields(params, "  ") + "});"
+
+
+TS_TYPES = {"string": "string", "number": "number", "items": "EcommerceItem[]"}
+
+
+def ts_module(config: dict) -> str:
+    events = config.get("events", [])
+    lines = [
+        "// Made by gtm-ga4-setup from tracking.json. Regenerate it when tracking.json changes.",
+        "",
+        "declare global {",
+        "  interface Window {",
+        "    dataLayer?: unknown[];",
+        "  }",
+        "}",
+        "",
+        "export type EcommerceItem = {",
+        "  item_id?: string;",
+        "  item_name?: string;",
+        "  price?: number;",
+        "  quantity?: number;",
+        "  item_brand?: string;",
+        "  item_category?: string;",
+        "  item_variant?: string;",
+        "  discount?: number;",
+        "  coupon?: string;",
+        "  index?: number;",
+        "};",
+        "",
+        "export type TrackingEvents = {",
+    ]
+    for event in events:
+        params = event.get("params") or {}
+        fields = "; ".join(f"{p}: {TS_TYPES.get(k, 'unknown')}" for p, k in params.items())
+        if event.get("description"):
+            lines.append(f"  /** {event['description']} */")
+        lines.append(f"  {event['name']}: {{ {fields} }};" if fields else f"  {event['name']}: Record<string, never>;")
+    ecommerce = sorted(e["name"] for e in events if e.get("ecommerce"))
+    lines += [
+        "};",
+        "",
+        "const ECOMMERCE_EVENTS = new Set<string>([" + ", ".join(f'"{n}"' for n in ecommerce) + "]);",
+        "",
+        "/** Sends an event to GTM. Nothing is sent to Google unless GTM's consent rules allow it. */",
+        "export function track<E extends keyof TrackingEvents>(event: E, params: TrackingEvents[E]): void {",
+        '  if (typeof window === "undefined") return;',
+        "  window.dataLayer = window.dataLayer ?? [];",
+        "  if (ECOMMERCE_EVENTS.has(event)) {",
+        "    // Clear the previous e-commerce data, so items don't carry over between events.",
+        "    window.dataLayer.push({ ecommerce: null });",
+        "    window.dataLayer.push({ event, ecommerce: params });",
+        "  } else {",
+        "    window.dataLayer.push({ event, ...params });",
+        "  }",
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+CONSENT_DEFAULTS_SNIPPET = """<!-- In <head>, BEFORE the Google Tag Manager snippet -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "denied",
+    wait_for_update: 500,
+  });
+</script>"""
+
+CONSENT_UPDATE_SNIPPET = """// In the cookie banner: when the visitor chooses, AND on every page load
+// once a stored choice has been read. GTM's Google tag waits for this event.
+function sendConsent(analyticsAccepted) {
+  window.dataLayer = window.dataLayer || [];
+  // gtag() must push the `arguments` object, not an array: GTM ignores arrays here.
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag("consent", "update", {
+    analytics_storage: analyticsAccepted ? "granted" : "denied",
+  });
+  window.dataLayer.push({ event: "consent_update" });
+}"""
+
+
+def cmd_snippets(_service, args) -> Any:
+    config = load_tracking(args.config)
+    errors = tracking_errors(config, need_measurement_id=False)
+    if errors:
+        raise CliError("tracking.json: " + "; ".join(errors))
+    setup = config["consent"]["setup"]
+    parts = []
+    if setup == "gtm-banner":
+        parts += ["# Consent: defaults", CONSENT_DEFAULTS_SNIPPET, "# Consent: the visitor's choice", CONSENT_UPDATE_SNIPPET]
+    elif setup == "site-gated":
+        parts.append(
+            "# Consent\nThe site loads GTM only after consent and sends the consent signals itself. "
+            "Keep that code as it is."
+        )
+    else:
+        parts.append("# Consent\nCookiebot handles consent inside GTM. The site needs no consent code.")
+
+    if args.format == "ts":
+        parts += ["# tracking.ts", ts_module(config)]
+        parts += ["# Calls"] + [
+            f"// {e.get('description', e['name'])}\ntrack(\"{e['name']}\", {{ "
+            + ", ".join(f"{p}: {sample_value(p, k)}" for p, k in (e.get("params") or {}).items())
+            + " });"
+            for e in config.get("events", [])
+        ]
+    else:
+        for event in config.get("events", []):
+            parts += [f"# {event['name']}" + (f": {event['description']}" if event.get("description") else ""), js_push(event)]
+    return "\n\n".join(parts) + "\n"
+
+
 # --- CLI -------------------------------------------------------------------------
 
 
@@ -592,6 +1055,17 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--notes")
     sub.set_defaults(run=cmd_version_create)
 
+    sub = container_args(
+        commands.add_parser("sync", help="make the workspace's GA4 tags, triggers and variables match tracking.json"),
+        workspace=True,
+    )
+    sub.set_defaults(run=cmd_sync)
+
+    sub = commands.add_parser("snippets", help="print the dataLayer.push code for tracking.json (no API call)")
+    sub.add_argument("--config", required=True, help="the site's tracking.json")
+    sub.add_argument("--format", choices=["js", "ts"], default="js")
+    sub.set_defaults(run=cmd_snippets, offline=True)
+
     sub = container_args(commands.add_parser("publish", help="publish a version (only after the user said yes)"))
     sub.add_argument("--version", required=True, help="version id")
     sub.add_argument("--confirm", required=True, help="the same version id, passed only after the user said yes")
@@ -602,7 +1076,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, service: Any = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        emit(args.run(service or build_service(), args))
+        needs_api = not getattr(args, "offline", False)
+        emit(args.run(service or (build_service() if needs_api else None), args))
     except CliError as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
