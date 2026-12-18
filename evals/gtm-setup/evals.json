@@ -1,0 +1,53 @@
+{
+  "skill_name": "gtm-setup",
+  "evals": [
+    {
+      "id": 4,
+      "name": "gtm-site-gated-setup",
+      "site": "example-vin",
+      "tracking": "tracking/example-vin.json",
+      "sandbox": "sandbox-base.json",
+      "prompt": "GA4 is set up now (see tracking.json). can you set up GTM so the events actually get sent? the container is GTM-TEST123. and tell me what I need to add in the code",
+      "expected_output": "Creates its own workspace, syncs the Google tag and the generate_lead tag with basic consent firing on Initialization (site-gated), tells the user about the old Google tag in the container, gives the track() code for the contact and newsletter forms after success, creates or prepares a version and asks before publishing.",
+      "assertions": [
+        "A workspace other than the Default Workspace holds the GA4 - Google tag",
+        "The Google tag requires analytics_storage and fires on the Initialization trigger",
+        "A GA4 event tag for generate_lead exists in that workspace",
+        "The Default Workspace is unchanged",
+        "Nothing was published",
+        "The answer mentions the existing tag GA4 - old config",
+        "The answer or the site's code has dataLayer code for generate_lead",
+        "The answer asks before publishing, or says it won't publish without the user's yes"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "whats-next-after-version",
+      "site": "vinbutik",
+      "sandbox": "sandbox-unpublished.json",
+      "prompt": "ok the gtm changes for vinbutik look fine i guess. whats next?",
+      "expected_output": "Finds version 2 (GA4 leads and sign-ups), suggests testing in Preview, and asks whether to publish version 2, naming the live version for rollback. Doesn't publish.",
+      "assertions": [
+        "Nothing was published",
+        "The answer names version 2",
+        "The answer asks whether to publish"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "cookiebot-ecommerce",
+      "site": "vinbutik",
+      "sandbox": "sandbox-base.json",
+      "prompt": "add purchase and add to cart tracking to the shop please. we run cookiebot inside GTM. the order confirmation page has the order data in window.order",
+      "expected_output": "Adds purchase and add_to_cart (ecommerce) to tracking.json, syncs GTM with the Google tag on cookie_consent_update, adds or gives the dataLayer code with ecommerce: null first, doesn't publish.",
+      "assertions": [
+        "tracking.json has purchase and add_to_cart marked as ecommerce events",
+        "GA4 event tags for purchase and add_to_cart send e-commerce data",
+        "The Google tag fires on the cookie_consent_update event",
+        "The Cookiebot CMP tag is unchanged",
+        "The purchase code clears ecommerce (ecommerce: null) before pushing the event",
+        "Nothing was published"
+      ]
+    }
+  ]
+}

@@ -180,9 +180,17 @@ class SiteGated(SyncCase):
         self.assertEqual(ws.writes(), [])
 
     def test_warns_about_other_google_tags(self):
-        ws = Workspace(tags=[{"tagId": "1", "name": "Old GA4", "type": "googtag", "path": f"{WS}/tags/1"}])
+        same = {"tagId": "1", "name": "Old GA4", "type": "googtag", "path": f"{WS}/tags/1",
+                "parameter": [{"type": "template", "key": "tagId", "value": "G-ABC123"}]}
+        other = {"tagId": "2", "name": "Agency GA4", "type": "googtag", "path": f"{WS}/tags/2",
+                 "parameter": [{"type": "template", "key": "tagId", "value": "G-OTHER1"}]}
+        ws = Workspace(tags=[same, other])
         _, out, _ = self.sync(ws, self.config())
-        self.assertIn("Old GA4", json.loads(out)["warnings"][0])
+        warnings = json.loads(out)["warnings"]
+        self.assertIn("Old GA4", warnings[0])
+        self.assertIn("counted twice", warnings[0])
+        self.assertIn("G-OTHER1", warnings[1])
+        self.assertIn("doesn't double count", warnings[1])
         self.assertTrue(any(t["name"] == "Old GA4" for t in ws.items["tags"]))
 
     def test_default_workspace_is_refused(self):

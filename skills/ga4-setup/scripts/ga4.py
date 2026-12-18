@@ -70,7 +70,29 @@ def load_credentials():
     return credentials
 
 
+SANDBOX_ENV = "GTM_GA4_SANDBOX"
+
+
+def load_sandbox(state_path: str):
+    """Offline mode for the skill evals: a JSON file stands in for Google.
+    The sandbox code is only loaded from the repo's evals/ folder."""
+    import importlib.util
+    from pathlib import Path
+
+    module_path = Path(__file__).resolve().parents[3] / "evals" / "sandbox.py"
+    if not module_path.is_file():
+        raise CliError(f"{SANDBOX_ENV} is set, but evals/sandbox.py isn't in this repo.")
+    if not os.path.isfile(state_path):
+        raise CliError(f"{SANDBOX_ENV} must name an existing sandbox state file.")
+    spec = importlib.util.spec_from_file_location("gtm_ga4_sandbox", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.SandboxService(state_path, "analyticsadmin")
+
+
 def build_service():
+    if os.environ.get(SANDBOX_ENV):
+        return load_sandbox(os.environ[SANDBOX_ENV])
     credentials = load_credentials()
     from googleapiclient.discovery import build
 

@@ -1,0 +1,6 @@
+{
+  "name": "example-vin",
+  "private": true,
+  "scripts": { "dev": "next dev", "build": "next build" },
+  "dependencies": { "next": "16.0.0", "react": "19.2.0", "react-dom": "19.2.0", "@next/third-parties": "16.0.0" }
+}

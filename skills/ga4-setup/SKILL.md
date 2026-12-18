@@ -76,7 +76,9 @@ If there is none, make one with the user:
 2. Ask what matters on the site: leads/forms, e-commerce, accounts,
    engagement. Then read `references/ga4-events.md` and propose a short event
    list, with key events and custom dimensions. Explain each in one line.
-3. Write `tracking.json` once the user agrees with the list.
+3. Write `tracking.json` once the user agrees with the list. If their message
+   already said what to track, that is the list: write it, and suggest
+   additions in your answer instead of waiting.
 
 ### 2. Property and stream
 1. `accounts`: find the site's property. Match it by name, then check its
@@ -103,7 +105,10 @@ If there is none, make one with the user:
 - Recommend the privacy settings the API can't set (below).
 - Next step: the **gtm-setup** skill puts the Google tag and event tags in GTM
   and gives the user the `dataLayer.push` code. It reads the Measurement ID
-  from `tracking.json`.
+  from `tracking.json`. Offer it, but don't start it unless the user asked
+  for GTM too: a GA4 request isn't a request to change their container. Say
+  plainly that GA4 receives no events until the GTM tags and the site's code
+  are in place.
 
 ## Safety
 

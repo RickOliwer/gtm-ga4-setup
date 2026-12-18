@@ -1,0 +1,22 @@
+{
+  "site": { "name": "Vinbutik", "url": "https://www.vinbutik.se" },
+  "consent": { "mode": "basic", "setup": "cookiebot" },
+  "ga4": {
+    "accountId": "222",
+    "propertyId": "555",
+    "streamId": "556",
+    "measurementId": "G-SHOP555",
+    "dataRetentionMonths": 14
+  },
+  "gtm": { "accountId": "6001", "containerId": "43", "publicId": "GTM-SHOP456" },
+  "events": [
+    {
+      "name": "generate_lead",
+      "description": "Newsletter or contact form sent",
+      "keyEvent": true,
+      "params": { "form_name": "string" }
+    },
+    { "name": "sign_up", "description": "Customer account created", "params": { "method": "string" } }
+  ],
+  "customDimensions": []
+}

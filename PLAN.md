@@ -121,6 +121,15 @@ gtm-ga4-setup/
   parameter `tagId` (not found in official docs; GA4 event tag keys were
   confirmed from container exports).
 
+## PR 5 (lean evals, decided with the owner)
+- Offline sandbox (`evals/sandbox.py`) instead of Google, loaded by the scripts
+  only when `GTM_GA4_SANDBOX` is set.
+- 6 task evals run with the skill only (no baselines), graded by
+  `evals/harness.py`, reviewed in skill-creator's static viewer.
+- One trigger check (`evals/triggers/check.py`, both skills side by side,
+  1 run per question) instead of skill-creator's tuning loop. skill-creator's
+  own scripts need Python 3.10+, which isn't installed.
+
 ## Workflow across the two skills (what Claude does)
 1. Either skill: read `tracking.json` in the site repo; if missing, interview (site URL,
    consent setup, event families) and write it.
@@ -134,7 +143,7 @@ gtm-ga4-setup/
 7. Explain how to test with GTM Preview / GA4 DebugView.
 
 ## PR breakdown (one at a time, the owner reviews and commits)
-Status: PR 1-3 merged, PR 4 in review.
+Status: PR 1-4 merged, PR 5 in review.
 
 1. Scaffold: marketplace/plugin manifests, README, .gitignore, pyproject, PLAN.md, auth +
    read-only list commands in both scripts + output filtering, tests.

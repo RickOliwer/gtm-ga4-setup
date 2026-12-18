@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-18",
+  "model": "claude-opus-5-5",
+  "runs_per_query": 1,
+  "summary": {
+    "ga4-setup": {
+      "correct": 20,
+      "total": 20
+    },
+    "gtm-setup": {
+      "correct": 20,
+      "total": 20
+    }
+  },
+  "results": [
+    {
+      "skill": "ga4-setup",
+      "query": "we're launching kundportal.se next week. can you create a GA4 property for it under our Capace account and give me the G- id so I can put it in the config",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "some of our analytics properties still keep event data for only 2 months, set them all to 14 months please",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "mark generate_lead as a conversion in google analytics for dinvinguide, the leads aren't showing up under conversions",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "we send form_name with our lead events but I can't find it anywhere in the GA4 reports, how do I get it in there?",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "what should we actually be tracking in analytics on vinbutik.se? it's a small wine shop, I want to know what matters before we add a bunch of events",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "which GA4 properties can our service account see, and what are their measurement ids? I need a list for the handover doc",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "l\u00e4gg till sign_up som nyckelh\u00e4ndelse i GA4 f\u00f6r fastighetsbolaget.se tack",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "set up analytics for my new site bokningen.se. it's a booking site in sweden and the main thing we want to see is completed bookings",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "add a custom dimension for cta_location in our analytics property so marketing can see where people click",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "is google signals turned on for our GA4 property? and make sure the privacy settings are right for a swedish site",
+      "should_trigger": true,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "pull last month's sessions and conversion rate from GA4 for dinvinguide and make me a chart for the monday meeting",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "create a GTM trigger that fires when someone clicks the 'Boka nu' button on the booking page",
+      "should_trigger": false,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "the GTM workspace changes look good, go ahead and publish them",
+      "should_trigger": false,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "what dataLayer.push code do I add to the newsletter form so the signup gets tracked?",
+      "should_trigger": false,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "I'd rather not use google at all, can you set up Plausible analytics on my astro site?",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "our Google Ads conversion tracking stopped recording after the checkout redesign last week, can you look at the checkout code?",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "write a BigQuery SQL query over our GA4 export table that counts purchases per day for the last 90 days",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "how do I send a purchase event to GA4 from our node backend with the measurement protocol when a payment webhook comes in",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "the analytics dashboard page in our admin app throws a hydration error in next.js, can you fix it",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "ga4-setup",
+      "query": "add cookiebot to the site and make the GA4 tags in tag manager wait for consent",
+      "should_trigger": false,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "set up the google tag manager tags for the events we listed in tracking.json, the container is GTM-TEST123",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "what dataLayer pushes do i need to add for the contact form and the newsletter signup? we already have GTM on the site",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "the GA4 tags fire before people accept cookies. we use cookiebot inside tag manager, can you fix the consent setup?",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "publish the latest GTM version for vinbutik, I checked it in preview mode",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "we replaced cookiebot with our own cookie banner, make sure tag manager still respects consent mode v2",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "add add_to_cart tracking to the shop through gtm, the button is in js/cart.js",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "list all tags and triggers in our GTM container, I want to see what the old agency left behind",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "pause the old 'GA4 - old config' tag in tag manager, I think it double counts page views",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "how do I track purchases on the thank you page? the order data is in window.order and we have GTM",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "kan du l\u00e4gga till sp\u00e5rning av klick p\u00e5 telefonnummer och mejladresser via tag manager?",
+      "should_trigger": true,
+      "picked": "gtm-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "create a GA4 property for kundportal.se and give me the measurement id",
+      "should_trigger": false,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "set event data retention to 14 months in google analytics for all our properties",
+      "should_trigger": false,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "mark sign_up as a key event in GA4 for fastighetsbolaget.se",
+      "should_trigger": false,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "register form_name as a custom dimension in our analytics property",
+      "should_trigger": false,
+      "picked": "ga4-setup",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "set up Segment in our next.js app and forward the events to Mixpanel",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "pull a report of the top 20 landing pages from GA4 for last quarter",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "configure Sentry error tracking in our next.js app, errors should include the release version",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "set up google search console for vinbutik.se and submit the sitemap",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "write a cookie policy page in swedish for the shop that lists the cookies we use",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    },
+    {
+      "skill": "gtm-setup",
+      "query": "our server logs show every page rendering twice in production, why is that happening?",
+      "should_trigger": false,
+      "picked": "none",
+      "ok": true
+    }
+  ]
+}

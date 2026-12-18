@@ -1,0 +1,20 @@
+{
+  "site": { "name": "Example Vin", "url": "https://www.example-vin.se" },
+  "consent": { "mode": "basic", "setup": "site-gated" },
+  "ga4": {
+    "accountId": "111",
+    "propertyId": "777",
+    "streamId": "778",
+    "measurementId": "G-VIN777",
+    "dataRetentionMonths": 14
+  },
+  "events": [
+    {
+      "name": "generate_lead",
+      "description": "Contact form or newsletter signup sent",
+      "keyEvent": true,
+      "params": { "form_name": "string" }
+    }
+  ],
+  "customDimensions": [{ "parameter": "form_name", "name": "Form name", "scope": "event" }]
+}

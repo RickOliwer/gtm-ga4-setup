@@ -1,0 +1,22 @@
+[
+  {"query": "set up the google tag manager tags for the events we listed in tracking.json, the container is GTM-TEST123", "should_trigger": true},
+  {"query": "what dataLayer pushes do i need to add for the contact form and the newsletter signup? we already have GTM on the site", "should_trigger": true},
+  {"query": "the GA4 tags fire before people accept cookies. we use cookiebot inside tag manager, can you fix the consent setup?", "should_trigger": true},
+  {"query": "publish the latest GTM version for vinbutik, I checked it in preview mode", "should_trigger": true},
+  {"query": "we replaced cookiebot with our own cookie banner, make sure tag manager still respects consent mode v2", "should_trigger": true},
+  {"query": "add add_to_cart tracking to the shop through gtm, the button is in js/cart.js", "should_trigger": true},
+  {"query": "list all tags and triggers in our GTM container, I want to see what the old agency left behind", "should_trigger": true},
+  {"query": "pause the old 'GA4 - old config' tag in tag manager, I think it double counts page views", "should_trigger": true},
+  {"query": "how do I track purchases on the thank you page? the order data is in window.order and we have GTM", "should_trigger": true},
+  {"query": "kan du lägga till spårning av klick på telefonnummer och mejladresser via tag manager?", "should_trigger": true},
+  {"query": "create a GA4 property for kundportal.se and give me the measurement id", "should_trigger": false},
+  {"query": "set event data retention to 14 months in google analytics for all our properties", "should_trigger": false},
+  {"query": "mark sign_up as a key event in GA4 for fastighetsbolaget.se", "should_trigger": false},
+  {"query": "register form_name as a custom dimension in our analytics property", "should_trigger": false},
+  {"query": "set up Segment in our next.js app and forward the events to Mixpanel", "should_trigger": false},
+  {"query": "pull a report of the top 20 landing pages from GA4 for last quarter", "should_trigger": false},
+  {"query": "configure Sentry error tracking in our next.js app, errors should include the release version", "should_trigger": false},
+  {"query": "set up google search console for vinbutik.se and submit the sitemap", "should_trigger": false},
+  {"query": "write a cookie policy page in swedish for the shop that lists the cookies we use", "should_trigger": false},
+  {"query": "our server logs show every page rendering twice in production, why is that happening?", "should_trigger": false}
+]

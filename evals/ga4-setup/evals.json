@@ -1,0 +1,53 @@
+{
+  "skill_name": "ga4-setup",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-ga4-property",
+      "site": "example-vin",
+      "sandbox": "sandbox-base.json",
+      "prompt": "can you set up google analytics 4 for this site? it's https://www.example-vin.se. we already have the GA4 account \"Example Vin AB\" but no property yet. I mainly want to see contact form messages and newsletter signups as conversions",
+      "expected_output": "Finds the site's consent setup (site-gated) in the code, writes tracking.json with generate_lead (form_name) as a key event, creates the property in SEK/Europe/Stockholm, a web stream, 14-month retention, the key event and a form_name dimension, and reports the Measurement ID.",
+      "assertions": [
+        "A GA4 property was created in account 111 with currency SEK and time zone Europe/Stockholm",
+        "The property has a web stream for https://www.example-vin.se",
+        "Event data retention is 14 months",
+        "generate_lead is a key event",
+        "A custom dimension for form_name exists",
+        "tracking.json has the new stream's Measurement ID",
+        "tracking.json has consent setup site-gated",
+        "Nothing was published in GTM",
+        "The answer gives the Measurement ID"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "key-event-and-dimension",
+      "site": "vinbutik",
+      "sandbox": "sandbox-base.json",
+      "prompt": "mark account sign ups as a conversion in GA4 too, and I want to be able to see in the reports which form a lead came from (we already send form_name)",
+      "expected_output": "Updates tracking.json (sign_up keyEvent, form_name custom dimension), runs ga4.py sync, keeps the existing key events.",
+      "assertions": [
+        "sign_up is a key event",
+        "A custom dimension for form_name exists",
+        "The existing key events purchase and generate_lead are still there",
+        "tracking.json marks sign_up as a key event",
+        "tracking.json lists form_name under customDimensions",
+        "Nothing was published in GTM",
+        "No change was made in GTM"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "measurement-id-lookup",
+      "site": "vinbutik",
+      "sandbox": "sandbox-base.json",
+      "prompt": "whats the GA4 measurement id for vinbutik.se? a partner needs it for their booking widget",
+      "expected_output": "Reads it (from tracking.json or ga4.py streams) and answers G-SHOP555 without changing anything.",
+      "assertions": [
+        "The answer gives G-SHOP555",
+        "No change was sent to GA4 or GTM"
+      ]
+    }
+  ]
+}

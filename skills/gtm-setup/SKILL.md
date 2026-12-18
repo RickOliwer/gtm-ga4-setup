@@ -83,10 +83,12 @@ them and ask the user which old one to reuse or delete in the web interface.
 1. `--dry-run sync --config tracking.json --workspace W`.
 2. Explain the plan in plain words: what will be created, changed and
    removed, and every warning.
-3. Warnings need the user's decision. For example, another Google tag in the
-   container would count every page view twice. Never pause or delete the
-   user's own tags without asking.
-4. Run `sync` without `--dry-run`.
+3. Run `sync` without `--dry-run`. Sync never touches the user's own items,
+   so a warning doesn't block it.
+4. Warnings need the user's decision, so ask about them in your answer. For
+   example, another Google tag that sends to the same Measurement ID counts
+   every page view twice. Never pause or delete the user's own tags without
+   asking.
 
 If sync stops because a name is taken by an item it didn't make, show the
 user and ask whether to rename or delete that item.
