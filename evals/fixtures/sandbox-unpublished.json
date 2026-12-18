@@ -1,0 +1,820 @@
+{
+  "nextId": 1012,
+  "ga4": {
+    "accounts": [
+      {
+        "id": "111",
+        "displayName": "Example Vin AB"
+      },
+      {
+        "id": "222",
+        "displayName": "Vinbutik AB"
+      }
+    ],
+    "properties": [
+      {
+        "id": "555",
+        "accountId": "222",
+        "displayName": "vinbutik.se",
+        "timeZone": "Europe/Stockholm",
+        "currencyCode": "SEK",
+        "streams": [
+          {
+            "id": "556",
+            "displayName": "www.vinbutik.se",
+            "url": "https://www.vinbutik.se",
+            "measurementId": "G-SHOP555"
+          }
+        ],
+        "keyEvents": [
+          {
+            "eventName": "purchase",
+            "countingMethod": "ONCE_PER_EVENT"
+          },
+          {
+            "eventName": "generate_lead",
+            "countingMethod": "ONCE_PER_EVENT"
+          }
+        ],
+        "customDimensions": [],
+        "retention": {
+          "eventDataRetention": "FOURTEEN_MONTHS",
+          "userDataRetention": "FOURTEEN_MONTHS"
+        }
+      }
+    ]
+  },
+  "gtm": {
+    "accounts": [
+      {
+        "accountId": "6001",
+        "name": "Capace kunder"
+      }
+    ],
+    "containers": [
+      {
+        "accountId": "6001",
+        "containerId": "42",
+        "name": "example-vin.se",
+        "publicId": "GTM-TEST123",
+        "usageContext": [
+          "web"
+        ],
+        "liveVersionId": "1",
+        "versions": [
+          {
+            "containerVersionId": "1",
+            "name": "Initial",
+            "tag": [
+              {
+                "tagId": "3",
+                "name": "GA4 - old config",
+                "type": "googtag",
+                "path": "accounts/6001/containers/42/workspaces/1/tags/3",
+                "fingerprint": "3",
+                "firingTriggerId": [
+                  "2147479553"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "tagId",
+                    "value": "G-OLD0001"
+                  }
+                ]
+              }
+            ],
+            "trigger": [],
+            "variable": [],
+            "fingerprint": "1"
+          }
+        ],
+        "workspaces": [
+          {
+            "workspaceId": "1",
+            "name": "Default Workspace",
+            "description": "",
+            "tags": [
+              {
+                "tagId": "3",
+                "name": "GA4 - old config",
+                "type": "googtag",
+                "path": "accounts/6001/containers/42/workspaces/1/tags/3",
+                "fingerprint": "3",
+                "firingTriggerId": [
+                  "2147479553"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "tagId",
+                    "value": "G-OLD0001"
+                  }
+                ]
+              }
+            ],
+            "triggers": [],
+            "variables": [],
+            "changes": []
+          }
+        ]
+      },
+      {
+        "accountId": "6001",
+        "containerId": "43",
+        "name": "vinbutik.se",
+        "publicId": "GTM-SHOP456",
+        "usageContext": [
+          "web"
+        ],
+        "liveVersionId": "1",
+        "versions": [
+          {
+            "containerVersionId": "1",
+            "name": "Initial",
+            "tag": [
+              {
+                "tagId": "5",
+                "name": "Cookiebot CMP",
+                "type": "cvt_43_9",
+                "path": "accounts/6001/containers/43/workspaces/1/tags/5",
+                "fingerprint": "5",
+                "firingTriggerId": [
+                  "2147479572"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "serial",
+                    "value": "00000000-0000-0000-0000-000000000000"
+                  }
+                ]
+              }
+            ],
+            "trigger": [],
+            "variable": [],
+            "fingerprint": "1"
+          },
+          {
+            "containerVersionId": "2",
+            "name": "GA4 leads and sign-ups",
+            "description": "Google tag and events from tracking.json",
+            "tag": [
+              {
+                "tagId": "5",
+                "name": "Cookiebot CMP",
+                "type": "cvt_43_9",
+                "path": "accounts/6001/containers/43/workspaces/1/tags/5",
+                "fingerprint": "5",
+                "firingTriggerId": [
+                  "2147479572"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "serial",
+                    "value": "00000000-0000-0000-0000-000000000000"
+                  }
+                ]
+              },
+              {
+                "name": "GA4 - Google tag",
+                "type": "googtag",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "tagId",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  }
+                ],
+                "tagFiringOption": "oncePerLoad",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1005"
+                ],
+                "tagId": "1008",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1008",
+                "fingerprint": "1008"
+              },
+              {
+                "name": "GA4 - event - generate_lead",
+                "type": "gaawe",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "eventName",
+                    "value": "generate_lead"
+                  },
+                  {
+                    "type": "template",
+                    "key": "measurementIdOverride",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  },
+                  {
+                    "type": "list",
+                    "key": "eventSettingsTable",
+                    "list": [
+                      {
+                        "type": "map",
+                        "map": [
+                          {
+                            "type": "template",
+                            "key": "parameter",
+                            "value": "form_name"
+                          },
+                          {
+                            "type": "template",
+                            "key": "parameterValue",
+                            "value": "{{DLV - form_name}}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "tagFiringOption": "oncePerEvent",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1006"
+                ],
+                "tagId": "1009",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1009",
+                "fingerprint": "1009"
+              },
+              {
+                "name": "GA4 - event - sign_up",
+                "type": "gaawe",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "eventName",
+                    "value": "sign_up"
+                  },
+                  {
+                    "type": "template",
+                    "key": "measurementIdOverride",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  },
+                  {
+                    "type": "list",
+                    "key": "eventSettingsTable",
+                    "list": [
+                      {
+                        "type": "map",
+                        "map": [
+                          {
+                            "type": "template",
+                            "key": "parameter",
+                            "value": "method"
+                          },
+                          {
+                            "type": "template",
+                            "key": "parameterValue",
+                            "value": "{{DLV - method}}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "tagFiringOption": "oncePerEvent",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1007"
+                ],
+                "tagId": "1010",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1010",
+                "fingerprint": "1010"
+              }
+            ],
+            "trigger": [
+              {
+                "name": "Event - cookie_consent_update",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "cookie_consent_update"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1005",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1005",
+                "fingerprint": "1005"
+              },
+              {
+                "name": "Event - generate_lead",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "generate_lead"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1006",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1006",
+                "fingerprint": "1006"
+              },
+              {
+                "name": "Event - sign_up",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "sign_up"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1007",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1007",
+                "fingerprint": "1007"
+              }
+            ],
+            "variable": [
+              {
+                "name": "Const - GA4 Measurement ID",
+                "type": "c",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "value",
+                    "value": "G-SHOP555"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1002",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1002",
+                "fingerprint": "1002"
+              },
+              {
+                "name": "DLV - form_name",
+                "type": "v",
+                "parameter": [
+                  {
+                    "type": "integer",
+                    "key": "dataLayerVersion",
+                    "value": "2"
+                  },
+                  {
+                    "type": "boolean",
+                    "key": "setDefaultValue",
+                    "value": "false"
+                  },
+                  {
+                    "type": "template",
+                    "key": "name",
+                    "value": "form_name"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1003",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1003",
+                "fingerprint": "1003"
+              },
+              {
+                "name": "DLV - method",
+                "type": "v",
+                "parameter": [
+                  {
+                    "type": "integer",
+                    "key": "dataLayerVersion",
+                    "value": "2"
+                  },
+                  {
+                    "type": "boolean",
+                    "key": "setDefaultValue",
+                    "value": "false"
+                  },
+                  {
+                    "type": "template",
+                    "key": "name",
+                    "value": "method"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1004",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1004",
+                "fingerprint": "1004"
+              }
+            ],
+            "fingerprint": "1011"
+          }
+        ],
+        "workspaces": [
+          {
+            "workspaceId": "1",
+            "name": "Default Workspace",
+            "description": "",
+            "tags": [
+              {
+                "tagId": "5",
+                "name": "Cookiebot CMP",
+                "type": "cvt_43_9",
+                "path": "accounts/6001/containers/43/workspaces/1/tags/5",
+                "fingerprint": "5",
+                "firingTriggerId": [
+                  "2147479572"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "serial",
+                    "value": "00000000-0000-0000-0000-000000000000"
+                  }
+                ]
+              }
+            ],
+            "triggers": [],
+            "variables": [],
+            "changes": []
+          },
+          {
+            "workspaceId": "1012",
+            "name": "claude-2026-12-17",
+            "description": "",
+            "tags": [
+              {
+                "tagId": "5",
+                "name": "Cookiebot CMP",
+                "type": "cvt_43_9",
+                "path": "accounts/6001/containers/43/workspaces/1/tags/5",
+                "fingerprint": "5",
+                "firingTriggerId": [
+                  "2147479572"
+                ],
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "serial",
+                    "value": "00000000-0000-0000-0000-000000000000"
+                  }
+                ]
+              },
+              {
+                "name": "GA4 - Google tag",
+                "type": "googtag",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "tagId",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  }
+                ],
+                "tagFiringOption": "oncePerLoad",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1005"
+                ],
+                "tagId": "1008",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1008",
+                "fingerprint": "1008"
+              },
+              {
+                "name": "GA4 - event - generate_lead",
+                "type": "gaawe",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "eventName",
+                    "value": "generate_lead"
+                  },
+                  {
+                    "type": "template",
+                    "key": "measurementIdOverride",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  },
+                  {
+                    "type": "list",
+                    "key": "eventSettingsTable",
+                    "list": [
+                      {
+                        "type": "map",
+                        "map": [
+                          {
+                            "type": "template",
+                            "key": "parameter",
+                            "value": "form_name"
+                          },
+                          {
+                            "type": "template",
+                            "key": "parameterValue",
+                            "value": "{{DLV - form_name}}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "tagFiringOption": "oncePerEvent",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1006"
+                ],
+                "tagId": "1009",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1009",
+                "fingerprint": "1009"
+              },
+              {
+                "name": "GA4 - event - sign_up",
+                "type": "gaawe",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "eventName",
+                    "value": "sign_up"
+                  },
+                  {
+                    "type": "template",
+                    "key": "measurementIdOverride",
+                    "value": "{{Const - GA4 Measurement ID}}"
+                  },
+                  {
+                    "type": "list",
+                    "key": "eventSettingsTable",
+                    "list": [
+                      {
+                        "type": "map",
+                        "map": [
+                          {
+                            "type": "template",
+                            "key": "parameter",
+                            "value": "method"
+                          },
+                          {
+                            "type": "template",
+                            "key": "parameterValue",
+                            "value": "{{DLV - method}}"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "tagFiringOption": "oncePerEvent",
+                "consentSettings": {
+                  "consentStatus": "needed",
+                  "consentType": {
+                    "type": "list",
+                    "list": [
+                      {
+                        "type": "template",
+                        "value": "analytics_storage"
+                      }
+                    ]
+                  }
+                },
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "firingTriggerId": [
+                  "1007"
+                ],
+                "tagId": "1010",
+                "path": "accounts/6001/containers/43/workspaces/1001/tags/1010",
+                "fingerprint": "1010"
+              }
+            ],
+            "triggers": [
+              {
+                "name": "Event - cookie_consent_update",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "cookie_consent_update"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1005",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1005",
+                "fingerprint": "1005"
+              },
+              {
+                "name": "Event - generate_lead",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "generate_lead"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1006",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1006",
+                "fingerprint": "1006"
+              },
+              {
+                "name": "Event - sign_up",
+                "type": "customEvent",
+                "customEventFilter": [
+                  {
+                    "type": "equals",
+                    "parameter": [
+                      {
+                        "type": "template",
+                        "key": "arg0",
+                        "value": "{{_event}}"
+                      },
+                      {
+                        "type": "template",
+                        "key": "arg1",
+                        "value": "sign_up"
+                      }
+                    ]
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "triggerId": "1007",
+                "path": "accounts/6001/containers/43/workspaces/1001/triggers/1007",
+                "fingerprint": "1007"
+              }
+            ],
+            "variables": [
+              {
+                "name": "Const - GA4 Measurement ID",
+                "type": "c",
+                "parameter": [
+                  {
+                    "type": "template",
+                    "key": "value",
+                    "value": "G-SHOP555"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1002",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1002",
+                "fingerprint": "1002"
+              },
+              {
+                "name": "DLV - form_name",
+                "type": "v",
+                "parameter": [
+                  {
+                    "type": "integer",
+                    "key": "dataLayerVersion",
+                    "value": "2"
+                  },
+                  {
+                    "type": "boolean",
+                    "key": "setDefaultValue",
+                    "value": "false"
+                  },
+                  {
+                    "type": "template",
+                    "key": "name",
+                    "value": "form_name"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1003",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1003",
+                "fingerprint": "1003"
+              },
+              {
+                "name": "DLV - method",
+                "type": "v",
+                "parameter": [
+                  {
+                    "type": "integer",
+                    "key": "dataLayerVersion",
+                    "value": "2"
+                  },
+                  {
+                    "type": "boolean",
+                    "key": "setDefaultValue",
+                    "value": "false"
+                  },
+                  {
+                    "type": "template",
+                    "key": "name",
+                    "value": "method"
+                  }
+                ],
+                "notes": "gtm-ga4-setup: made by sync from tracking.json. Changes made here are overwritten.",
+                "variableId": "1004",
+                "path": "accounts/6001/containers/43/workspaces/1001/variables/1004",
+                "fingerprint": "1004"
+              }
+            ],
+            "changes": []
+          }
+        ]
+      }
+    ]
+  },
+  "log": []
+}

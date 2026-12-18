@@ -89,7 +89,29 @@ def load_credentials():
     return credentials
 
 
+SANDBOX_ENV = "GTM_GA4_SANDBOX"
+
+
+def load_sandbox(state_path: str):
+    """Offline mode for the skill evals: a JSON file stands in for Google.
+    The sandbox code is only loaded from the repo's evals/ folder."""
+    import importlib.util
+    from pathlib import Path
+
+    module_path = Path(__file__).resolve().parents[3] / "evals" / "sandbox.py"
+    if not module_path.is_file():
+        raise CliError(f"{SANDBOX_ENV} is set, but evals/sandbox.py isn't in this repo.")
+    if not os.path.isfile(state_path):
+        raise CliError(f"{SANDBOX_ENV} must name an existing sandbox state file.")
+    spec = importlib.util.spec_from_file_location("gtm_ga4_sandbox", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.SandboxService(state_path, "tagmanager")
+
+
 def build_service():
+    if os.environ.get(SANDBOX_ENV):
+        return load_sandbox(os.environ[SANDBOX_ENV])
     credentials = load_credentials()
     from googleapiclient.discovery import build
 
@@ -749,14 +771,19 @@ def plan_sync(desired: dict, existing: dict) -> dict:
 
 def sync_warnings(config: dict, existing: dict) -> list[str]:
     warnings = []
-    others = [
-        t.get("name") for t in existing["tag"]
-        if t.get("type") in ("googtag", "gaawc", "gaawe") and not is_managed(t)
-    ]
-    if others:
+    measurement_id = config["ga4"]["measurementId"]
+    for tag in existing["tag"]:
+        if tag.get("type") not in ("googtag", "gaawc", "gaawe") or is_managed(tag):
+            continue
+        params = flatten_parameters(tag.get("parameter", []))
+        sends_to = params.get("tagId") or params.get("measurementIdOverride") or params.get("measurementId") or "unknown"
+        if sends_to == measurement_id:
+            effect = "the same Measurement ID, so its data is counted twice"
+        else:
+            effect = f"{sends_to}, not {measurement_id}, so it doesn't double count here"
         warnings.append(
-            "Other Google/GA4 tags are in this workspace: " + ", ".join(others) + ". If they send to the "
-            "same Measurement ID, data is counted twice. Ask the user whether to pause or delete them."
+            f"The user's own tag `{tag.get('name')}` ({tag.get('type')}) sends to {effect}. "
+            "Sync leaves it alone. Ask the user whether to keep, pause or delete it."
         )
     setup = config["consent"]["setup"]
     if setup == "cookiebot" and not any(

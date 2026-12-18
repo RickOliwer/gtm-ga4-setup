@@ -179,3 +179,6 @@ uv run pytest
 
 The tests use a fake Google client and never call Google. They also run
 without uv: `python3 -m unittest discover -s tests`.
+
+How well Claude does real tasks with the skills, offline: see
+[evals/README.md](evals/README.md).

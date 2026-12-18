@@ -1,0 +1,22 @@
+[
+  {"query": "we're launching kundportal.se next week. can you create a GA4 property for it under our Capace account and give me the G- id so I can put it in the config", "should_trigger": true},
+  {"query": "some of our analytics properties still keep event data for only 2 months, set them all to 14 months please", "should_trigger": true},
+  {"query": "mark generate_lead as a conversion in google analytics for dinvinguide, the leads aren't showing up under conversions", "should_trigger": true},
+  {"query": "we send form_name with our lead events but I can't find it anywhere in the GA4 reports, how do I get it in there?", "should_trigger": true},
+  {"query": "what should we actually be tracking in analytics on vinbutik.se? it's a small wine shop, I want to know what matters before we add a bunch of events", "should_trigger": true},
+  {"query": "which GA4 properties can our service account see, and what are their measurement ids? I need a list for the handover doc", "should_trigger": true},
+  {"query": "lägg till sign_up som nyckelhändelse i GA4 för fastighetsbolaget.se tack", "should_trigger": true},
+  {"query": "set up analytics for my new site bokningen.se. it's a booking site in sweden and the main thing we want to see is completed bookings", "should_trigger": true},
+  {"query": "add a custom dimension for cta_location in our analytics property so marketing can see where people click", "should_trigger": true},
+  {"query": "is google signals turned on for our GA4 property? and make sure the privacy settings are right for a swedish site", "should_trigger": true},
+  {"query": "pull last month's sessions and conversion rate from GA4 for dinvinguide and make me a chart for the monday meeting", "should_trigger": false},
+  {"query": "create a GTM trigger that fires when someone clicks the 'Boka nu' button on the booking page", "should_trigger": false},
+  {"query": "the GTM workspace changes look good, go ahead and publish them", "should_trigger": false},
+  {"query": "what dataLayer.push code do I add to the newsletter form so the signup gets tracked?", "should_trigger": false},
+  {"query": "I'd rather not use google at all, can you set up Plausible analytics on my astro site?", "should_trigger": false},
+  {"query": "our Google Ads conversion tracking stopped recording after the checkout redesign last week, can you look at the checkout code?", "should_trigger": false},
+  {"query": "write a BigQuery SQL query over our GA4 export table that counts purchases per day for the last 90 days", "should_trigger": false},
+  {"query": "how do I send a purchase event to GA4 from our node backend with the measurement protocol when a payment webhook comes in", "should_trigger": false},
+  {"query": "the analytics dashboard page in our admin app throws a hydration error in next.js, can you fix it", "should_trigger": false},
+  {"query": "add cookiebot to the site and make the GA4 tags in tag manager wait for consent", "should_trigger": false}
+]
